@@ -1115,6 +1115,7 @@ async fn run_server_mode() {
             std::sync::Arc::new(move || devices.installation())
         }),
         stop: Default::default(),
+        bind: None,
     };
 
     // `server::run` is `async fn` on Linux and a plain blocking `fn` on

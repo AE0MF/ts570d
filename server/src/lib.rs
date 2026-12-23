@@ -110,6 +110,9 @@ pub struct ServerConfig {
     /// return. For an embedder that runs the server on its own thread and
     /// must stop it, for example to switch to another radio.
     pub stop: StopHandle,
+    /// The address the listeners bind; `None` binds all interfaces. See
+    /// `cat_rigctl::ServerConfig::bind`.
+    pub bind: Option<std::net::IpAddr>,
 }
 
 /// Hand-written because neither a device directory nor an IF selection is
@@ -127,6 +130,7 @@ impl std::fmt::Debug for ServerConfig {
             .field("devices", &self.devices.is_some())
             .field("installation", &self.installation.is_some())
             .field("stop", &self.stop)
+            .field("bind", &self.bind)
             .finish()
     }
 }
@@ -146,6 +150,7 @@ impl ServerConfig {
             // checklist step 3): with no CW control there is nothing to
             // restore on exit. An embedder may still stop the server.
             stop: self.stop.clone(),
+            bind: self.bind,
         }
     }
 }
