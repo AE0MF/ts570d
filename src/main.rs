@@ -1114,6 +1114,7 @@ async fn run_server_mode() {
             let devices = std::sync::Arc::clone(&devices);
             std::sync::Arc::new(move || devices.installation())
         }),
+        stop: Default::default(),
     };
 
     // `server::run` is `async fn` on Linux and a plain blocking `fn` on
