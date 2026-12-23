@@ -49,6 +49,7 @@ pub use console::ConsoleTs570d;
 pub mod ptt;
 pub use ptt::{Ptt, PttMethod, MAX_KEY_DOWN};
 pub use rigctl_radio::RigctlTs570d;
+pub use cat_rigctl::StopHandle;
 #[cfg(test)]
 mod test_support;
 
@@ -105,6 +106,13 @@ pub struct ServerConfig {
     /// be told what is actually there rather than what was there when the
     /// server started.
     pub installation: Option<std::sync::Arc<dyn Fn() -> Installation + Send + Sync>>,
+    /// Ends the server from outside: [`StopHandle::stop`] makes [`run`]
+    /// return. For an embedder that runs the server on its own thread and
+    /// must stop it, for example to switch to another radio.
+    pub stop: StopHandle,
+    /// The address the listeners bind; `None` binds all interfaces. See
+    /// `cat_rigctl::ServerConfig::bind`.
+    pub bind: Option<std::net::IpAddr>,
 }
 
 /// Hand-written because neither a device directory nor an IF selection is
@@ -121,6 +129,8 @@ impl std::fmt::Debug for ServerConfig {
             .field("audio_source", &self.audio_source.is_some())
             .field("devices", &self.devices.is_some())
             .field("installation", &self.installation.is_some())
+            .field("stop", &self.stop)
+            .field("bind", &self.bind)
             .finish()
     }
 }
@@ -136,9 +146,11 @@ impl ServerConfig {
             // declaration, so the handshake cannot disagree with the
             // rigctl bridge about the same facts.
 
-            // Not yet wired to Ctrl-C / SIGTERM (ADR 0023 checklist step
-            // 3): with no CW control there is nothing to restore on exit.
-            stop: cat_rigctl::StopHandle::default(),
+            // The binary does not wire this to Ctrl-C / SIGTERM (ADR 0023
+            // checklist step 3): with no CW control there is nothing to
+            // restore on exit. An embedder may still stop the server.
+            stop: self.stop.clone(),
+            bind: self.bind,
         }
     }
 }
